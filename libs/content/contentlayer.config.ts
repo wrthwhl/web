@@ -2,9 +2,9 @@ import { defineDocumentType, makeSource } from 'contentlayer/source-files';
 
 export const Resume = defineDocumentType(() => ({
   name: 'Resume',
-  filePathPattern: `**/resumeTPO.mdx`,
+  filePathPattern: `**/*.mdx`,
   contentType: 'mdx',
-  isSingleton: true,
+  isSingleton: false,
   fields: {
     lastEditedAt: {
       type: 'date',
@@ -12,7 +12,12 @@ export const Resume = defineDocumentType(() => ({
       required: true,
     },
   },
-  computedFields: {},
+  computedFields: {
+    slug: {
+      type: 'string',
+      resolve: (doc) => doc._raw.sourceFileName.replace(/\.mdx$/, ''),
+    },
+  },
 }));
 
 export default makeSource({

@@ -48,8 +48,9 @@ Thumbs.db
 .nx/cache
 .nx/workspace-data
 
-# Cover letters (private)
+# Cover letters and job application materials (private)
 /letters
+/job ads
 
 # Auto-generated Next.js file
 next-env.d.ts

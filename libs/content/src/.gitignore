@@ -1,0 +1,3 @@
+# Tailored CVs and application drafts: personal data, not for the public repo.
+# Matches resume<anything>.mdx (any case, any suffix) but not resume.mdx itself.
+resume?*.mdx

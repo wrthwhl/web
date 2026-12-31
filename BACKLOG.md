@@ -35,6 +35,7 @@
 
 ## Completed
 
+- [x] Blog as an app of its own (`apps/blog`), first post is a draft - 2026-12-31
 - [x] Sticky header with scroll-based animations - 2026-01-18
 - [x] Refactored Skills components (Section columns, SkillCategory) - 2026-01-18
 - [x] Scroll-triggered fade-in animations - 2026-01-18

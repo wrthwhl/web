@@ -1,0 +1,57 @@
+---
+title: A Secret Santa the organiser can’t spoil
+description: Secret Clause draws the names for a Secret Santa. Even the person who starts it never sees who got whom.
+date: 2026-12-31
+draft: true
+cover: ./santa.webp
+coverAlt: Mr Clause in sunglasses and a red coat behind a table with a big red button, next to a golden machine labelled Quanta.
+background: '#0b2c1e'
+---
+import { Image } from 'astro:assets';
+import Draw from '../../../projects/secret-clause/Draw.astro';
+import organiser from './organiser.jpg';
+
+Someone has to organise a Secret Santa, and that person usually ends up knowing too much. I built [Secret Clause](https://github.com/wrthwhl/secret-clause) for my family so that nobody has to. You start a round, people join, and after the draw everyone gets a private link that shows only the person they give to. It ran our draw for Christmas 2026.
+
+This is its draw. Press the button, then tap a name to open that person's link.
+
+<Draw />
+
+## Shuffle until it fits
+
+The draw shuffles the names. If someone got themselves, it throws the whole shuffle away and starts again. Simplified:
+
+```js
+for (let t = 0; t < maxTries; t++) {
+  const shuffled = shuffle(ids);
+  // Someone has themselves? Then try again.
+  if (ids.every((id, i) => id !== shuffled[i])) return shuffled;
+}
+```
+
+That looks wasteful, because only about 37 in 100 shuffles survive. It's tempting to repair a bad shuffle by swapping two names instead. But a repair can make some results more likely than others. Starting again keeps every valid draw equally likely, and a computer doesn't mind shuffling three times.
+
+The demo lists every shuffle below the names, with the ones it threw away and why. If the first one was fine, draw again.
+
+Before anything is saved, a separate check confirms that everyone gives once and receives once. A test also draws for four people 18,000 times and makes sure that all nine possible results come up about equally often.
+
+## What the organiser sees
+
+<figure>
+  <Image src={organiser} alt="The organiser's page after a draw. It lists four participants and says: Assignments are secret, even from you." widths={[340, 680]} sizes="340px" />
+  <figcaption>The organiser's page after the draw, with example names.</figcaption>
+</figure>
+
+The organiser sees who joined and that everyone was told. There is one limit: the database stores who gives to whom in plain form. The pages don't show the list, but whoever runs the server could look it up. For my family, that's me.
+
+## No framework
+
+I had mostly built with Next.js and wanted to know what a framework actually gives me. So Secret Clause has none: plain HTML, CSS and JavaScript in front, a small Express server behind, and SQLite for the data.
+
+It started with text messages, because that was quick and easy for my family. But every text costs money, and on a public site strangers could trigger them. So email became the default, and text messages have to be switched on for a round.
+
+## Built with AI
+
+I decided what the product does, the rules for privacy and cost, and the wording. Claude Code wrote the code and the tests. The pictures and animations of Mr and Mrs Clause come from Gemini and Flow.
+
+The code is [on GitHub](https://github.com/wrthwhl/secret-clause).

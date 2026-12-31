@@ -1,0 +1,327 @@
+/* The look of marco.wrthwhl.cloud (https://github.com/wrthwhl/web): Radix teal and sage, Kufam only for the name, one
+   column of 80 characters, and spaces and corners by the golden ratio. */
+
+/* Pages glide into each other where the browser can do it. Elsewhere they simply change. */
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  color-scheme: light;
+  --round: 0.618em;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--sage-1);
+  color: var(--sage-12);
+  font:
+    16px/1.618 ui-sans-serif,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body > * {
+  max-width: 80ch;
+  margin-inline: auto;
+}
+header b {
+  font-family: 'Kufam Variable', sans-serif;
+  font-weight: 800;
+  font-variant: all-small-caps;
+  color: var(--teal-11);
+  line-height: 1.1;
+}
+h1,
+h2 {
+  color: var(--teal-11);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  margin: 0;
+}
+strong {
+  color: var(--teal-11);
+}
+a {
+  color: var(--teal-11);
+  text-underline-offset: 4px;
+  transition: color 0.15s;
+}
+a:hover {
+  color: var(--teal-12);
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+:focus-visible {
+  outline: 2px solid var(--teal-8);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Like on the main site, the header shrinks while the page scrolls away. Its outer box keeps its height, so the text
+   doesn't jump. Without scroll-driven animations it scrolls away with the page. */
+header {
+  height: 112px;
+}
+header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.618em 16px;
+  border-radius: 0 0 0.382em 0.382em;
+  background: var(--sage-1);
+}
+header a {
+  text-decoration: none;
+}
+header b {
+  display: block;
+  font-size: 2.25rem;
+}
+header small {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--sage-11);
+  overflow: hidden;
+}
+#theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round);
+  background: none;
+  color: var(--teal-11);
+  cursor: pointer;
+}
+#theme:hover {
+  background: var(--sage-a3);
+  color: var(--teal-12);
+}
+:root.dark .moon,
+:root:not(.dark) .sun {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  header :is(a, button) {
+    pointer-events: auto;
+  }
+  header > div,
+  header b,
+  header small {
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-range: 0 80px;
+  }
+  header > div {
+    animation-name: bar;
+  }
+  header b {
+    animation-name: name;
+  }
+  header small {
+    animation-name: line;
+  }
+  @keyframes bar {
+    to {
+      padding-block: 0.618em;
+      background: var(--sage-4);
+      box-shadow: 0 4px 6px -1px #0002;
+    }
+  }
+  @keyframes name {
+    to {
+      font-size: 1.632rem;
+    }
+  }
+  @keyframes line {
+    38% {
+      opacity: 0;
+    }
+    to {
+      opacity: 0;
+      max-height: 0;
+    }
+    from {
+      max-height: 1.7em;
+    }
+  }
+}
+
+main {
+  padding: 0 16px;
+}
+.date {
+  font: 0.875rem var(--mono);
+  color: var(--sage-11);
+}
+
+/* The start page: posts on a line of time, like the jobs on the main site. */
+.time {
+  list-style: none;
+  margin: 1.618em 0;
+  padding: 0;
+}
+.time li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 1.618em;
+  margin-block: 2.618em;
+}
+.time .date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.time .date::after {
+  content: '';
+  flex: 1;
+  border-right: 1px solid var(--sage-7);
+}
+.time h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.time h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.time h2 a:hover {
+  color: var(--teal-12);
+}
+.time p {
+  margin: 0.382em 0 1em;
+  color: var(--sage-11);
+}
+
+/* A picture of a project, on the project's own colour. */
+.cover {
+  display: block;
+  border-radius: var(--round);
+  padding: clamp(12px, 4vw, 32px);
+}
+.cover img {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+}
+
+.intro {
+  margin: 0.618em 0 1em;
+  color: var(--sage-11);
+  font-size: 1.125rem;
+}
+article > .cover {
+  margin-block: 1.618em 2.618em;
+}
+
+/* Headings sit in the middle of a line. */
+.words h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--sage-11);
+  margin: 2.618em 0 1em;
+  text-align: center;
+}
+.words h2::before,
+.words h2::after {
+  content: '';
+  flex: 1 0 24px;
+  border-top: 1px solid var(--sage-6);
+}
+.words pre {
+  overflow-x: auto;
+  background: var(--sage-2) !important;
+  border: 1px solid var(--sage-6);
+  padding: 1em 1.2em;
+  border-radius: var(--round);
+  font: 0.875rem/1.55 var(--mono);
+}
+.words code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.words pre code {
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+.astro-code span {
+  color: var(--shiki-light);
+}
+:root.dark .astro-code span {
+  color: var(--shiki-dark);
+}
+figure {
+  margin: 2.618em 0;
+}
+figure img {
+  display: block;
+  margin: auto;
+  max-width: min(100%, 340px);
+  border-radius: var(--round);
+}
+figcaption {
+  color: var(--sage-11);
+  font-size: 0.875rem;
+  text-align: center;
+  margin-top: 0.618em;
+}
+
+footer {
+  display: flex;
+  justify-content: space-evenly;
+  margin-top: 2.618em;
+  padding: 1.618em 16px 2.618em;
+  border-top: 1px solid var(--sage-6);
+}
+footer a {
+  padding: 4px;
+}
+footer a:hover .icon {
+  stroke-width: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+@media print {
+  header {
+    position: static;
+  }
+  #theme,
+  footer {
+    display: none;
+  }
+}

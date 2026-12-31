@@ -1,0 +1,36 @@
+{
+  "name": "blog",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/blog/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/dist"],
+      "options": { "command": "pnpm exec astro build", "cwd": "apps/blog" }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": { "command": "pnpm exec astro check", "cwd": "apps/blog" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --test \"test/*.test.ts\"",
+        "cwd": "apps/blog"
+      }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "pnpm exec wrangler pages project create wrthwhl-blog --production-branch main || echo 'Already there'",
+          "pnpm exec wrangler pages deploy apps/blog/dist --project-name wrthwhl-blog --branch main --commit-dirty=true"
+        ],
+        "parallel": false
+      },
+      "dependsOn": ["build"]
+    }
+  }
+}

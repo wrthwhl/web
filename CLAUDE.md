@@ -12,12 +12,12 @@ When work is ready:
 
 ## Project
 
-- **Monorepo:** apps/wrthwhl (Next.js site), apps/analytics (Cloudflare Worker), libs/content (MDX content)
-- **Stack:** Next.js, Tailwind CSS v4, Contentlayer, TypeScript, Hono (analytics)
+- **Monorepo:** apps/wrthwhl (Next.js site), apps/analytics (Cloudflare Worker), apps/blog (Astro blog), libs/content (MDX content)
+- **Stack:** Next.js, Tailwind CSS v4, Contentlayer, TypeScript, Hono (analytics), Astro (blog)
 - **Package manager:** pnpm
 - **Commands:** `pnpm build`, `pnpm dev`
 - **Trunk branch:** `main` (not master)
-- **Hosting:** Cloudflare Pages (wrthwhl), Cloudflare Workers (analytics)
+- **Hosting:** Cloudflare Pages (wrthwhl, console, blog once it is switched on), Cloudflare Workers (analytics)
 
 ## Code Style
 

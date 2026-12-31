@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import { allPosts, day } from '../posts.ts';
+
+const posts = await allPosts();
+---
+<Page title="Marco Kunz" description="Notes on things I build.">
+  {!posts.length && <p>The first post is on its way.</p>}
+  <ul class="time">
+    {posts.map(({ id, data }) => (
+      <li>
+        <time class="date" datetime={data.date.toISOString().slice(0, 10)}><span>{day(data.date, 'short')}</span><span>{data.date.getUTCFullYear()}</span></time>
+        <div>
+          <h2><a href={`/posts/${id}/`}>{data.title}</a></h2>
+          <p>{data.description}{data.draft && ' (Draft)'}</p>
+          <a class="cover" href={`/posts/${id}/`} style={{ background: data.background }} tabindex="-1" aria-hidden="true"><Image src={data.cover} alt="" widths={[480, 960]} sizes="480px" /></a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Page>

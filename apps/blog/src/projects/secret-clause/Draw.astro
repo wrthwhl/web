@@ -1,0 +1,119 @@
+---
+// The draw to play with, in the colours of the app.
+const names = ['Anna', 'Ben', 'Carla', 'David', 'Eva', 'Finn'];
+---
+<section class="draw" aria-label="Try the draw">
+  <form>
+    <label for="draw-names">Who is in? Three to eight names, with commas</label>
+    <div><input id="draw-names" autocomplete="off" value={names.join(', ')} /><button>Draw names</button></div>
+  </form>
+  <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="draw-tip" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4.500" markerHeight="4.500" orient="auto"><path d="M0 0 6 3 0 6z" /></marker></defs><g></g></svg></div>
+  <p class="result" role="status">Nothing is drawn yet.</p>
+  <label class="peek"><input type="checkbox" id="draw-peek" /> Show everyone’s match, which the organiser never sees</label>
+  <div class="shuffles" hidden><h3></h3><ol></ol></div>
+</section>
+
+<script>
+  import { draw } from './draw.ts';
+
+  const and = new Intl.ListFormat('en');
+  for (const root of document.querySelectorAll<HTMLElement>('.draw')) {
+    const find = <T extends Element>(what: string) => root.querySelector<T>(what)!;
+    const input = find<HTMLInputElement>('#draw-names'), peek = find<HTMLInputElement>('#draw-peek');
+    const ring = find<HTMLElement>('.ring'), lines = find<SVGGElement>('svg g'), result = find('.result'), list = find<HTMLElement>('.shuffles');
+    const count = find('.shuffles h3'), steps = find('.shuffles ol');
+    let names: string[] = [];
+    let shuffles: number[][] = [];
+    let open: number | undefined;
+
+    const place = (i: number) => {
+      const angle = (i / names.length) * 2 * Math.PI - Math.PI / 2;
+      return [50 + 35 * Math.cos(angle), 50 + 40 * Math.sin(angle)] as const;
+    };
+    const line = (from: number, to: number) => {
+      const [a, b] = place(from), [c, d] = place(to);
+      const long = Math.hypot(c - a, d - b), x = (c - a) / long, y = (d - b) / long;
+      // Bent a little, so that two people who have each other get two lines.
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('d', `M${a + x * 9} ${b + y * 9}Q${(a + c) / 2 - y * 6} ${(b + d) / 2 + x * 6} ${c - x * 10} ${d - y * 10}`);
+      el.setAttribute('pathLength', '1');
+      return el;
+    };
+
+    function show() {
+      const receivers = shuffles.at(-1);
+      ring.querySelectorAll('button').forEach((b, i) => {
+        b.disabled = !receivers;
+        b.setAttribute('aria-pressed', String(i === open));
+      });
+      const shown = !receivers ? [] : peek.checked ? names.map((_, i) => i) : open === undefined ? [] : [open];
+      lines.replaceChildren(...shown.map((i) => line(i, receivers![i]!)));
+      result.textContent = !receivers ? 'Nothing is drawn yet.'
+        : open === undefined ? 'Drawn. Tap a name to open that person’s private link.'
+        : `${names[open]} gives to ${names[receivers[open]!]}. Only ${names[open]} gets to see this.`;
+      list.hidden = !receivers;
+      count.textContent = shuffles.length > 1 ? `It took ${shuffles.length} shuffles` : 'The first shuffle was fine. Draw again to see one thrown away';
+      steps.replaceChildren(...shuffles.map((s, k) => {
+        const li = document.createElement('li');
+        const same = names.filter((_, i) => s[i] === i);
+        li.textContent = k < shuffles.length - 1 ? `Thrown away: ${and.format(same)} drew ${same.length > 1 ? 'themselves' : 'their own name'}` : 'Kept: nobody drew their own name';
+        return li;
+      }));
+    }
+
+    function seat() {
+      names = input.value.split(',').map((n) => n.trim().slice(0, 14)).filter(Boolean).slice(0, 8);
+      shuffles = [];
+      open = undefined;
+      ring.querySelectorAll('button').forEach((b) => b.remove());
+      names.forEach((name, i) => {
+        const b = document.createElement('button');
+        const [x, y] = place(i);
+        b.type = 'button';
+        b.textContent = name;
+        b.style.left = `${x}%`;
+        b.style.top = `${y}%`;
+        b.addEventListener('click', () => { open = open === i ? undefined : i; show(); });
+        ring.append(b);
+      });
+      show();
+    }
+
+    input.addEventListener('input', seat);
+    peek.addEventListener('change', show);
+    find('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (names.length < 3) { result.textContent = 'A draw needs at least three people.'; return; }
+      open = undefined;
+      shuffles = draw(names.length) ?? [];
+      show();
+    });
+    seat();
+  }
+</script>
+
+<style is:global>
+  .draw { --gold: #d0ac5c; --cream: #f4efdc; background: #0b2c1e; color: var(--cream); color-scheme: dark; border-radius: var(--round); padding: clamp(16px, 4vw, 32px); margin-block: 2.618em; }
+  .draw form label { display: block; font-size: 15px; margin-bottom: 8px; }
+  .draw form div { display: flex; flex-wrap: wrap; gap: 10px; }
+  .draw form input { flex: 1 1 260px; min-height: 46px; padding: 8px 14px; font: inherit; font-size: 16px; color: inherit; background: #092418; border: 1px solid #f4efdc3d; border-radius: 8px; }
+  .draw form button { flex: 1 0 auto; min-height: 46px; padding: 8px 22px; font: inherit; font-weight: 650; color: #0b2c1e; background: var(--gold); border: 0; border-radius: 8px; cursor: pointer; }
+  .draw :focus-visible { outline-color: var(--cream); }
+  .draw .ring { position: relative; width: min(100%, 460px); aspect-ratio: 1; margin: 12px auto; }
+  .draw svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .draw svg g path { fill: none; stroke: var(--gold); stroke-width: 0.8; marker-end: url(#draw-tip); }
+  .draw marker path { fill: var(--gold); }
+  .draw .ring button { position: absolute; translate: -50% -50%; min-height: 44px; padding: 4px 12px; font: inherit; font-size: 15px; white-space: nowrap; max-width: 30%; overflow: hidden; text-overflow: ellipsis; color: inherit; background: #123b2a; border: 1px solid #d0ac5c8c; border-radius: 22px; cursor: pointer; }
+  .draw .ring button:disabled { opacity: 1; cursor: default; border-color: #f4efdc3d; }
+  .draw .ring button[aria-pressed='true'] { background: var(--gold); color: #0b2c1e; }
+  .draw .result { margin: 0 0 12px; text-align: center; min-height: 3.3em; }
+  .draw .peek { display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 44px; font-size: 15px; cursor: pointer; }
+  .draw .peek input { flex: none; width: 20px; height: 20px; accent-color: var(--gold); }
+  .draw .shuffles { border-top: 1px solid #f4efdc3d; margin-top: 12px; padding-top: 14px; font-size: 15px; }
+  .draw .shuffles h3 { font-size: 16px; line-height: 1.3; margin: 0 0 6px; text-align: center; }
+  .draw .shuffles ol { width: fit-content; margin: 0 auto; padding-left: 1.6em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .draw svg g path { stroke-dasharray: 1; animation: draw-line 0.6s ease-out; }
+    @keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+</style>

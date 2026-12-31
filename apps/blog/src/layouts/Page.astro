@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/kufam';
+import '@radix-ui/colors/sage.css';
+import '@radix-ui/colors/sage-dark.css';
+import '@radix-ui/colors/sage-alpha.css';
+import '@radix-ui/colors/sage-dark-alpha.css';
+import '@radix-ui/colors/teal.css';
+import '@radix-ui/colors/teal-dark.css';
+import '@radix-ui/colors/teal-alpha.css';
+import '@radix-ui/colors/teal-dark-alpha.css';
+import './page.css';
+import Icon from './Icon.astro';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="alternate" type="application/rss+xml" title="Marco Kunz" href="/rss.xml" />
+    <script is:inline>
+      // Before anything is drawn, so that the page never flashes in the wrong theme.
+      {
+        let theme;
+        try { theme = localStorage.getItem('theme'); } catch {}
+        document.documentElement.classList.add(theme ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <a href="/">
+          <b>Marco Kunz</b><small>Notes on things I build</small>
+        </a>
+        <button id="theme" type="button" aria-label="Switch between light and dark"><Icon name="sun" /><Icon name="moon" /></button>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <a href="https://marco.wrthwhl.cloud" aria-label="About me"><Icon name="contact" size={50} thin /></a>
+      <a href="https://www.linkedin.com/in/marcokunz/" aria-label="LinkedIn"><Icon name="linkedin" size={50} thin /></a>
+      <a href="https://github.com/wrthwhl" aria-label="GitHub"><Icon name="github" size={50} thin /></a>
+      <a href="/rss.xml" aria-label="RSS feed"><Icon name="rss" size={50} thin /></a>
+    </footer>
+    <script>
+      document.querySelector('#theme')!.addEventListener('click', () => {
+        const list = document.documentElement.classList;
+        const theme = list.contains('dark') ? 'light' : 'dark';
+        list.remove('light', 'dark');
+        list.add(theme);
+        try { localStorage.setItem('theme', theme); } catch {}
+      });
+    </script>
+  </body>
+</html>

@@ -64,5 +64,9 @@ Marco_Kunz*
 # Auto-generated Next.js file
 next-env.d.ts
 
+# Astro
+.astro
+/apps/blog/dist
+
 # Wrangler
 .wrangler/

@@ -3,6 +3,7 @@
 ## In Progress
 
 - [ ] Analytics microfrontend - Phase 3 (Dashboard) is next
+- [ ] Blog: review the Secret Clause post, then switch the deployment on (see `apps/blog/README.md`)
 
 ## Features
 

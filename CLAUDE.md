@@ -17,7 +17,7 @@ When work is ready:
 - **Package manager:** pnpm
 - **Commands:** `pnpm build`, `pnpm dev`
 - **Trunk branch:** `main` (not master)
-- **Hosting:** Cloudflare Pages (wrthwhl, console, blog), Cloudflare Workers (analytics)
+- **Hosting:** Cloudflare Pages (wrthwhl, console, blog once it is switched on), Cloudflare Workers (analytics)
 
 ## Code Style
 
